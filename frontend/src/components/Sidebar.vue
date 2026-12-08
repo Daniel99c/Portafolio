@@ -1,7 +1,7 @@
 <script setup>
 import { ref, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
-import { profile, contact, sections, openMail } from '../data/portfolio'
+import { profile, contact, sections } from '../data/portfolio'
 import { useTheme } from '../composables/useTheme'
 import Monogram from './Monogram.vue'
 import ThemeToggle from './ThemeToggle.vue'
@@ -19,9 +19,8 @@ const { isDark } = useTheme()
 const mobileNav = ref(null)
 
 const socials = [
-  { label: 'GitHub', href: contact.github, icon: 'github', external: true },
-  { label: 'LinkedIn', href: contact.linkedin, icon: 'linkedin', external: true },
-  { label: 'Correo', href: '#', icon: 'mail', external: false, onClick: openMail }
+  { label: 'GitHub', href: contact.github, icon: 'github' },
+  { label: 'LinkedIn', href: contact.linkedin, icon: 'linkedin' }
 ]
 
 // En móvil, mantiene visible la pestaña activa
@@ -123,16 +122,15 @@ watch(
       class="relative flex border-t border-line py-5"
       :class="expanded ? 'items-center justify-between px-5' : 'flex-col items-center gap-3'"
     >
-      <ul class="flex gap-1.5" :class="!expanded && 'flex-col'" aria-label="Perfiles y contacto">
+      <ul class="flex gap-1.5" :class="!expanded && 'flex-col'" aria-label="Perfiles">
         <li v-for="social in socials" :key="social.label">
           <a
             :href="social.href"
-            :target="social.external ? '_blank' : undefined"
-            :rel="social.external ? 'noopener noreferrer' : undefined"
+            target="_blank"
+            rel="noopener noreferrer"
             class="icon-btn group relative h-9 w-9"
-            :aria-label="social.external ? `${social.label} (se abre en una pestaña nueva)` : 'Enviar un correo'"
+            :aria-label="`${social.label} (se abre en una pestaña nueva)`"
             :title="expanded ? social.label : undefined"
-            @click="social.onClick && ($event.preventDefault(), social.onClick())"
           >
             <Icon :name="social.icon" class="h-4 w-4" />
             <SideTooltip v-if="!expanded" :text="social.label" />
