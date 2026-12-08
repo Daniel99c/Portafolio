@@ -52,8 +52,8 @@ const onAfterEnter = () => {
     <!-- Fondo decorativo del área de contenido -->
     <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
       <!-- Brillos suaves -->
-      <div class="glow -top-40 -right-32 h-[34rem] w-[34rem] bg-accent/15"></div>
-      <div class="glow -bottom-48 left-[10%] h-[30rem] w-[30rem] bg-accent/10 [animation-delay:-11s] lg:left-[25%]"></div>
+      <div class="glow -top-40 -right-32 h-136 w-136 bg-accent/15"></div>
+      <div class="glow -bottom-48 left-[10%] h-120 w-120 bg-accent/10 [animation-delay:-11s] lg:left-1/4"></div>
 
       <!-- Retícula arriba a la derecha -->
       <div
@@ -69,7 +69,7 @@ const onAfterEnter = () => {
 
       <!-- Círculos concéntricos con órbitas, arriba a la derecha -->
       <svg
-        class="absolute -top-56 -right-56 h-[42rem] w-[42rem] opacity-80"
+        class="absolute -top-56 -right-56 h-168 w-2xl opacity-80"
         viewBox="0 0 600 600"
         fill="none"
       >
