@@ -14,7 +14,8 @@ def _url(request, field):
 
 def _profile(request, p):
     email_user, _, email_domain = p.email.partition('@')
-    cv_url = request.build_absolute_uri('/api/cv/') if p.cv else ''
+    # La versión cambia al guardar el perfil: el navegador no muestra una hoja de vida vieja
+    cv_url = request.build_absolute_uri(f'/api/cv/?v={int(p.updated_at.timestamp())}') if p.cv else ''
     return {
         'name': p.full_name,
         'shortName': p.short_name or p.full_name,
@@ -27,7 +28,7 @@ def _profile(request, p):
         'photo': _url(request, p.photo),
         'cv': {
             'url': cv_url,
-            'downloadUrl': f'{cv_url}?download=1' if cv_url else '',
+            'downloadUrl': f'{cv_url}&download=1' if cv_url else '',
             'downloadName': p.cv_download_name,
         },
         # El correo viaja por partes (el frontend lo arma solo al usarlo)
