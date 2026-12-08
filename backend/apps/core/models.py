@@ -5,6 +5,10 @@ from django.db import models
 
 def private_storage():
     # Archivos que no se publican directamente: solo la API los entrega
+    if settings.FILES_IN_DATABASE:
+        from .storage import DatabaseStorage
+
+        return DatabaseStorage(private=True)
     return FileSystemStorage(location=settings.PRIVATE_MEDIA_ROOT)
 
 
@@ -195,3 +199,20 @@ class Certificate(Ordered):
 
     def __str__(self):
         return self.title
+
+
+class StoredFile(models.Model):
+    """Archivo guardado en la base de datos (ver storage.py)."""
+
+    name = models.CharField('nombre', max_length=255, unique=True)
+    content = models.BinaryField('contenido')
+    size = models.PositiveIntegerField('tamaño')
+    private = models.BooleanField('privado', default=False)
+    created_at = models.DateTimeField('creado', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'archivo guardado'
+        verbose_name_plural = 'archivos guardados'
+
+    def __str__(self):
+        return self.name

@@ -23,3 +23,6 @@ backend/staticfiles/
 # Código antiguo que ya no se usa
 _respaldo/
 backend/contact-backend/
+
+# Copia del contenido para pasarlo a producción
+backend/datos.json

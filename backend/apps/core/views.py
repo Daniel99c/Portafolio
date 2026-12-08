@@ -1,3 +1,6 @@
+import mimetypes
+
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -5,7 +8,7 @@ from rest_framework.response import Response
 from apps.analytics.models import Event, record
 
 from .files import pdf_response
-from .models import Certificate, Experience, Fact, Profile, Project, StackGroup, lines, paragraphs
+from .models import Certificate, Experience, Fact, Profile, Project, StackGroup, StoredFile, lines, paragraphs
 
 
 def _url(request, field):
@@ -137,3 +140,15 @@ def certificate_file(request, pk):
     if not download:
         record(Event.CERTIFICATE, cert.title)
     return pdf_response(cert.file, f'{cert.title}.pdf', as_attachment=download)
+
+
+def media_file(request, name):
+    """Entrega una imagen pública guardada en la base de datos. Los privados no salen por aquí."""
+    stored = StoredFile.objects.filter(name=name, private=False).first()
+    if stored is None:
+        raise Http404
+    content_type = mimetypes.guess_type(name)[0] or 'application/octet-stream'
+    response = HttpResponse(bytes(stored.content), content_type=content_type)
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Cache-Control'] = 'public, max-age=86400'
+    return response

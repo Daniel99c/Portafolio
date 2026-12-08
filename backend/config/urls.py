@@ -14,7 +14,10 @@ urlpatterns = [
     path('api/', include('apps.analytics.urls')),
 ]
 
-# En desarrollo Django sirve los archivos públicos subidos; en producción
-# los sirve el servidor web (ver backend/README.md)
-if settings.DEBUG:
+# Archivos públicos subidos desde el admin (imágenes de proyectos, foto)
+if settings.FILES_IN_DATABASE:
+    from apps.core.views import media_file
+
+    urlpatterns.append(path(f'{settings.MEDIA_URL.strip("/")}/<path:name>', media_file))
+elif settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

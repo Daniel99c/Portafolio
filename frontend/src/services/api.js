@@ -15,7 +15,7 @@ const request = async (path, { timeout = 8000, ...options } = {}) => {
 // Contenido del portafolio. Devuelve null si el backend no responde.
 export const fetchPortfolio = async () => {
   try {
-    const response = await request('/portfolio/', { timeout: 2500 })
+    const response = await request('/portfolio/', { timeout: 5000 })
     return response.ok ? await response.json() : null
   } catch {
     return null

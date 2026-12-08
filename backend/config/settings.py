@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 
+import dj_database_url
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -16,12 +17,16 @@ def env_list(name, default=''):
     return [item.strip() for item in os.getenv(name, default).split(',') if item.strip()]
 
 
+def env_bool(name, default='False'):
+    return os.getenv(name, default) == 'True'
+
+
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ['SECRET_KEY']
 
 # SECURITY WARNING: don't run with debug turned on in production!
 # Si falta en el .env, queda apagado por seguridad.
-DEBUG = os.getenv('DEBUG', 'False') == 'True'
+DEBUG = env_bool('DEBUG')
 
 ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1')
 
@@ -50,6 +55,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    # Sirve los estilos del panel de administración en producción
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -96,7 +103,14 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+# En producción (Neon) basta con DATABASE_URL; en local se usan las variables DB_*
 DATABASES = {
+    'default': dj_database_url.parse(
+        os.environ['DATABASE_URL'],
+        conn_max_age=0,
+        ssl_require=os.environ['DATABASE_URL'].startswith('postgres'),
+    )
+} if os.getenv('DATABASE_URL') else {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': os.getenv('DB_NAME', 'portafolio_db'),
@@ -154,6 +168,21 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # directamente; solo se entregan a través de la API, que decide qué mostrar.
 PRIVATE_MEDIA_ROOT = BASE_DIR / 'private_media'
 
+# En Vercel el disco no es permanente: los archivos se guardan en la base de datos
+FILES_IN_DATABASE = env_bool('FILES_IN_DATABASE')
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'apps.core.storage.DatabaseStorage'
+        if FILES_IN_DATABASE
+        else 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+}
+
+# whitenoise toma los estilos del admin directamente de las apps (sin collectstatic)
+WHITENOISE_USE_FINDERS = True
+
 
 # API
 REST_FRAMEWORK = {
@@ -202,6 +231,15 @@ EMAIL_BACKEND = (
 
 # Protecciones que se activan solo en producción (DEBUG=False)
 if not DEBUG:
+    # Los límites por hora se guardan en la base de datos: en Vercel la memoria
+    # no se conserva entre visitas (crear la tabla con: manage.py createcachetable)
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+            'LOCATION': 'django_cache',
+        }
+    }
+    CSRF_TRUSTED_ORIGINS = [f'https://{host}' for host in ALLOWED_HOSTS if not host.startswith('.')]
     SECURE_SSL_REDIRECT = True               # fuerza HTTPS
     SESSION_COOKIE_SECURE = True             # la sesión solo viaja por HTTPS
     CSRF_COOKIE_SECURE = True
