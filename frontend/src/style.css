@@ -295,6 +295,44 @@
       linear-gradient(90deg, var(--line) 1px, transparent 1px);
     background-size: 28px 28px;
   }
+
+  /* Textura de puntos para el fondo del contenido */
+  .dot-pattern {
+    background-image: radial-gradient(var(--line-strong) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+  }
+}
+
+/* Brillos de fondo que se desplazan lentamente */
+@keyframes drift {
+  50% {
+    transform: translate(3%, 4%) scale(1.08);
+  }
+}
+
+.glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  animation: drift 22s ease-in-out infinite;
+}
+
+/* Rayas diagonales finas */
+.stripes {
+  background-image: repeating-linear-gradient(-45deg, var(--line-strong) 0 1px, transparent 1px 14px);
+}
+
+/* Órbitas de los círculos decorativos */
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orbit {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: orbit var(--orbit-duration, 60s) linear infinite;
 }
 
 /* =========================================================
